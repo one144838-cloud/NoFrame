@@ -1,0 +1,9 @@
+# Cloudflare Workers Static Assets caching (Next.js immutable build assets).
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Do not cache dynamic application pages or API responses at the edge.
+/app
+  Cache-Control: private, no-store
+/api/*
+  Cache-Control: private, no-store
