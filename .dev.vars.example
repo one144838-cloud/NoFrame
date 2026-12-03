@@ -1,0 +1,4 @@
+# Wrangler local preview variables. Copy to .dev.vars and set DATABASE_URL.
+# This tells OpenNext to load Next.js development env files locally.
+NEXTJS_ENV=development
+DATABASE_URL=

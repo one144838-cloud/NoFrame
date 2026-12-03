@@ -2,6 +2,36 @@
 
 A Next.js App Router chat application backed by PostgreSQL and Drizzle. The same code runs on a normal Node server and on Cloudflare Workers through **OpenNext**. No UI or API changes are required to switch runtimes.
 
+## Cloudflare says “This uploader does not yet support projects that require a build process”
+
+**Do not upload this project folder, `public/`, `.next/`, or `.open-next/`.** Concord needs server-side login and chat APIs. Removing `wrangler.jsonc` or uploading just the static assets would not deploy those APIs.
+
+### Dashboard upload: drag the `concord-upload/` folder (or the prebuilt ZIP)
+
+**Never drop the project root, `public/`, `.next/`, or `.open-next/`.** The error “*This uploader does not yet support projects that require a build process*” means a Wrangler config or other source file was staged. Upload only one of these two:
+
+- The **`concord-upload/` folder** in the project root (drag the folder itself into the upload window), or
+- **`concord-pages.zip`** — available at `/downloads/concord-pages.zip` in the preview, or regenerated with Node 22.14+ via `npm ci && npm run cf:package` (outputs `dist/concord-pages.zip` and refreshes `concord-upload/`).
+
+Both contain the same precompiled site: an Advanced Mode `_worker.js`, `_routes.json`, and public assets — no `wrangler.jsonc`, `package.json`, `.env`, source, or local credentials. Cloudflare does not build anything.
+
+1. In **Workers & Pages**, select **Create application → Pages → Direct Upload / Drag and drop your files**. Select **Pages**, not the Workers **Upload static files** flow. For an existing Pages Direct Upload project, use **Create a new deployment**.
+3. In the Pages project's **Settings → Runtime / Functions**, use compatibility date **2026-12-03** or later and enable **`nodejs_compat`**. Set this for the environment you are deploying (Production or Preview).
+4. In **Settings → Variables and Secrets**, add **`DATABASE_URL` as an encrypted secret** with your hosted PostgreSQL provider's TLS connection string. Alternatively, bind a cache-disabled Hyperdrive configuration as **`HYPERDRIVE`**. Never upload `.env` or supply a `127.0.0.1` database URL to a deployed site.
+5. Use an existing Concord database, or initialize a **new, empty** database by running `concord-schema.sql` (in `dist/` or at `/downloads/concord-schema.sql` in the preview) in your provider's SQL editor. This SQL contains schema only; it is not part of the upload folder. Do not run it over an existing schema. Source-based setup with `npm run db:push` is also supported.
+6. Upload **only the `concord-upload/` folder or `concord-pages.zip`** (either has `_worker.js` at its root), and deploy. If you cannot access project settings until the first upload, create the Pages project with a placeholder `index.html` first, then apply the settings and deploy the ZIP. **Redeploy after changing bindings or compatibility flags.**
+7. Visit `/api/health` on the `pages.dev` address, then open `/` and register or sign in. An empty production database has no demo accounts. A successful health response confirms the database connection; successful registration also confirms the schema.
+
+For a source download, the ready-to-upload ZIP and separate schema are also in `public/downloads/`. To refresh those downloadable copies after changing the app, run `npm run cf:package -- --preview-download`. Normal packaging writes only `dist/`.
+
+The ZIP contains a compiled Pages Advanced Mode `_worker.js`, routing rules, and public assets. Cloudflare does **not** need to install packages or compile Next.js. It contains no local database, demo seed, source project, Wrangler config, or local credentials. Updating the app means generating and uploading a new ZIP; keep the same database for persistent data.
+
+### Existing Worker or a `workers.dev` address: use Wrangler
+
+The Workers static uploader is not a substitute for the Workers CLI. From the project root, install dependencies (`npm ci`), authenticate (`npx wrangler login`), and configure the hosted database as described below. Run **`npm run deploy`** to build and publish. Equivalently, run **`npm run cf:build` followed by `npx wrangler deploy`**. No dashboard upload is involved. `npm run upload` uploads a *Worker version*; it does not produce a dashboard ZIP.
+
+[Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Pages Advanced Mode](https://developers.cloudflare.com/pages/functions/advanced-mode/)
+
 ## Local development
 
 1. Install dependencies: `npm install`.

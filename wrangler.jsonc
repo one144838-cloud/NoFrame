@@ -1,4 +1,5 @@
 {
+  // Worker CLI configuration. For Pages dashboard uploads use dist/concord-pages.zip instead.
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "concord",
   "main": ".open-next/worker.js",
